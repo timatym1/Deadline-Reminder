@@ -188,7 +188,7 @@ async def add_start(message: Message, state: FSMContext) -> None:
     await message.answer("Как называется задание?")
 
 
-@dp.message(AddDeadline.waiting_for_title, F.text)
+@dp.message(AddDeadline.waiting_for_title, F.text & ~F.text.startswith("/"))
 async def add_title(message: Message, state: FSMContext) -> None:
     title = message.text.strip()
     if not title or len(title) > 200:
@@ -204,7 +204,7 @@ async def add_title(message: Message, state: FSMContext) -> None:
     )
 
 
-@dp.message(AddDeadline.waiting_for_datetime, F.text)
+@dp.message(AddDeadline.waiting_for_datetime, F.text & ~F.text.startswith("/"))
 async def add_datetime(message: Message, state: FSMContext) -> None:
     try:
         due_at = parse_local_datetime(message.text)
@@ -241,7 +241,7 @@ async def list_deadlines(message: Message) -> None:
 
     lines = ["<b>Твои активные дедлайны:</b>"]
     for row in rows:
-        status = "🔔 Напоминание отправлено" if row["due_at"] <= int(
+        status = "📅 Срок наступил" if row["due_at"] <= int(
             datetime.now(timezone.utc).timestamp()
         ) else "⏳ Ожидает"
         lines.append(
@@ -285,8 +285,10 @@ async def cancel(message: Message, state: FSMContext) -> None:
     await message.answer("Добавление отменено.")
 
 
-@dp.message(AddDeadline.waiting_for_title)
-@dp.message(AddDeadline.waiting_for_datetime)
+@dp.message(
+    (AddDeadline.waiting_for_title | AddDeadline.waiting_for_datetime),
+    ~F.text,
+)
 async def invalid_add_input(message: Message) -> None:
     await message.answer("Отправь текстовое сообщение или используй /cancel.")
 
