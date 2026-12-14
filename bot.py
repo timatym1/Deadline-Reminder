@@ -285,14 +285,6 @@ async def cancel(message: Message, state: FSMContext) -> None:
     await message.answer("Добавление отменено.")
 
 
-@dp.message(
-    (AddDeadline.waiting_for_title | AddDeadline.waiting_for_datetime),
-    ~F.text,
-)
-async def invalid_add_input(message: Message) -> None:
-    await message.answer("Отправь текстовое сообщение или используй /cancel.")
-
-
 async def reminder_worker() -> None:
     while True:
         try:
